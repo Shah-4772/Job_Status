@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Job Tracker</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen p-4">
+  <div class="max-w-7xl mx-auto">
+
+    <h1 class="text-3xl font-bold text-blue-700 mb-6 text-center">📋 Job Tracker Dashboard</h1>
+
+    <!-- Job Entry Form -->
+    <form action="{{ url_for('add_job') }}" method="post"
+          class="bg-white p-6 rounded-xl shadow-md mb-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+
+      <!-- Area Dropdown -->
+      <select name="area" class="p-2 border rounded" required>
+        <option disabled selected >Select Area</option>
+        <option>CCR</option>
+        <option>CCPC</option>
+        <option>CCPP</option>
+        <option>Refinery</option>
+        <option>PMB</option>
+        <option>Outside</option>
+      </select>
+
+      <!-- Job Type Dropdown -->
+      <select name="job_type" class="p-2 border rounded" required>
+        <option disabled selected>Select Job Type</option>
+        <option>Project</option>
+        <option>R&amp;M</option>
+        <option>Carpentry</option>
+      </select>
+
+      <input name="description" placeholder="Description of job" class="p-2 border rounded" required>
+      <div>
+  <label for="planned_start" class="block text-sm font-medium text-gray-700">📅 Planned Start Date</label>
+  <input type="date" id="planned_start" name="planned_start"
+         class="p-2 border rounded w-full" required>
+</div>
+        <div>
+  <label for="planned_end" class="block text-sm font-medium text-gray-700">📅 Planned end Date</label>
+            <input type="date" id="planned_end" name="planned_end" class="p-2 border rounded w-full" required>
+</div>
+        <div>
+  <label for="actual_start" class="block text-sm font-medium text-gray-700">📅 Actual Start Date</label>
+  <input type="date" id="actual_start" name="actual_start"
+         class="p-2 border rounded w-full" required>
+</div>
+        <div>
+  <label for="actual_end" class="block text-sm font-medium text-gray-700">📅 Actual End Date</label>
+  <input type="date" id="actual_end" name="actual_end"
+         class="p-2 border rounded w-full" required>
+</div>
+      <input name="crm" placeholder="CRM Ref" class="p-2 border rounded">
+      <input name="log_text" placeholder="Log/Notes" class="p-2 border rounded">
+
+      <!-- Priority -->
+      <select name="priority" class="p-2 border rounded" required>
+        <option>High</option>
+        <option>Medium</option>
+        <option>Low</option>
+      </select>
+
+      <!-- Status -->
+      <select name="status" class="p-2 border rounded" required>
+        <option>Pending</option>
+        <option>In Progress</option>
+        <option>Completed</option>
+      </select>
+
+        <div class="text-right mb-4">
+  <a href="{{ url_for('past_jobs') }}" class="text-green-700 hover:underline">📂 View Completed Jobs</a>
+</div>
+
+
+      <button type="submit"
+              class="col-span-full bg-blue-600 text-white p-2 rounded hover:bg-blue-700">
+        ➕ Add Job
+      </button>
+    </form>
+
+    <!-- Job Table -->
+    <div class="overflow-x-auto bg-white rounded-xl shadow-md">
+      <table class="w-full text-sm text-left border-collapse">
+        <thead class="bg-blue-600 text-white">
+          <tr>
+            <th class="p-3">Sr.</th>
+            <th class="p-3">Area</th>
+            <th class="p-3">Type of Job</th>
+            <th class="p-3">Description</th>
+            <th class="p-3">Planned Start</th>
+            <th class="p-3">Planned End</th>
+            <th class="p-3">Planned Days</th>
+            <th class="p-3">Actual Start</th>
+            <th class="p-3">Actual End</th>
+            <th class="p-3">Actual Days</th>
+            <th class="p-3">CRM</th>
+            <th class="p-3">Log</th>
+            <th class="p-3">Priority</th>
+            <th class="p-3">Status</th>
+            <th class="p-3">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for job in jobs %}
+          <tr class="border-b hover:bg-gray-50">
+            <td class="p-3">{{ loop.index }}</td>
+            <td class="p-3">{{ job.area }}</td>
+            <td class="p-3">{{ job.job_type }}</td>
+            <td class="p-3">
+              <a href="{{ url_for('job_detail', job_id=job.id) }}" class="text-blue-600 hover:underline">
+                {{ job.description }}
+              </a>
+            </td>
+            <td class="p-3">{{ job.planned_start|date_display }}</td>
+            <td class="p-3">{{ job.planned_end|date_display  }}</td>
+            <td>{{ job.planned_days or '-' }}</td>
+            <td class="p-3">{{ job.actual_start|date_display }}</td>
+            <td class="p-3">{{ job.actual_end|date_display }}</td>
+            <td>{{ job.actual_days or '-' }}</td>
+            <td class="p-3">{{ job.crm }}</td>
+            <td class="p-3">{{ job.log_text }}</td>
+            <td class="p-3">
+              <span class="px-2 py-1 rounded
+                {% if job.priority == 'High' %} bg-red-500 text-white
+                {% elif job.priority == 'Medium' %} bg-yellow-400 text-black
+                {% else %} bg-green-400 text-black {% endif %}">
+                {{ job.priority }}
+              </span>
+            </td>
+            <td class="p-3">
+              <span class="px-2 py-1 rounded text-white
+                {% if job.status == 'Completed' %} bg-green-600
+                {% elif job.status == 'In Progress' %} bg-yellow-500
+                {% else %} bg-red-500 {% endif %}">
+                {{ job.status }}
+              </span>
+            </td>
+            <td class="p-3">
+              <a href="{{ url_for('edit_job', job_id=job.id) }}" class="text-blue-600 hover:underline">✏️ Edit</a>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="15" class="text-center text-gray-500 p-3">No jobs added yet</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+
+</body>
+</html>

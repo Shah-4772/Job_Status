@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Job Detail</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-6">
+  <div class="max-w-4xl mx-auto bg-white shadow-md rounded-xl p-6">
+
+    <h1 class="text-2xl font-bold text-blue-600 mb-2">📌 Job Detail</h1>
+    <p class="mb-4 text-gray-600">{{ job.description }}</p>
+
+    <div class="grid grid-cols-2 gap-4 text-sm mb-6">
+      <p><strong>Area:</strong> {{ job.area }}</p>
+      <p><strong>Type:</strong> {{ job.job_type }}</p>
+      <p><strong>Planned Days:</strong> {{ job.planned_days }}</p>
+      <p><strong>Actual Days:</strong> {{ job.actual_days }}</p>
+      <p><strong>Priority:</strong> {{ job.priority }}</p>
+      <p><strong>Status:</strong> {{ job.status }}</p>
+      <p><strong>CRM:</strong> {{ job.crm }}</p>
+    </div>
+
+    <!-- Add Daily Log -->
+    <h2 class="text-xl font-semibold mb-2">➕ Add Daily Log</h2>
+<form action="{{ url_for('add_log', job_id=job.id) }}" method="post" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+  <input type="date" name="date" class="p-2 border rounded" required>
+  <input name="work_done" placeholder="Work done today" class="p-2 border rounded" required>
+  <input type="number" name="manpower" placeholder="Manpower available" class="p-2 border rounded">
+  <input name="remarks" placeholder="Remarks" class="p-2 border rounded">
+  <button type="submit" class="col-span-full bg-green-600 text-white p-2 rounded hover:bg-green-700">Add Log</button>
+</form>
+
+
+    <!-- Logs Table -->
+    <h2 class="text-xl font-semibold mb-2">📅 Daily Logs</h2>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm border-collapse">
+        <thead class="bg-gray-200">
+          <tr>
+            <th class="p-2">Date</th>
+            <th class="p-2">Work Done</th>
+            <th class="p-2">Manpower</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for log in logs %}
+          <tr class="border-b">
+            <td class="p-2">{{ log.log_date }}</td>
+            <td class="p-2">{{ log.work_done }}</td>
+            <td class="p-2">{{ log.manpower }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="3" class="p-2 text-center text-gray-500">No logs yet</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="mt-4">
+      <a href="{{ url_for('index') }}" class="text-blue-600 hover:underline">⬅ Back to Dashboard</a>
+    </div>
+
+  </div>
+</body>
+</html>
